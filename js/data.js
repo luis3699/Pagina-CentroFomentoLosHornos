@@ -1,5 +1,5 @@
 const SUPABASE_URL = "https://soukjoyqpxfhipsiureo.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_e564j80QarIZJz8arVcpwg_7_6zq1QQ";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNvdWtqb3lxcHhmaGlwc2l1cmVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MTQ1NjAsImV4cCI6MjExMzA5MDU2MH0.9wc2-23wsJKupxMkjEd-FCW8HP_NqU8R6MMDm0XuS-U";
 const STORAGE_KEY = "cflh_system_v1";
 
 const ALL_MONTHS = [
