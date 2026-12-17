@@ -1,3 +1,5 @@
+const SUPABASE_URL = "https://soukjoyqpxfhipsiureo.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_e564j80QarIZJz8arVcpwg_7_6zq1QQ";
 const STORAGE_KEY = "cflh_system_v1";
 
 const ALL_MONTHS = [

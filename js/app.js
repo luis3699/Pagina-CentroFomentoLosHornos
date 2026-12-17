@@ -104,6 +104,7 @@ function handlePlayerLookup(e) {
   box.innerHTML = renderPlayerLookupCard(player);
 }
 
-window.onload = () => {
-  loadState();
+window.onload = async () => {
+  await loadState();
+  subscribeToClubState();
 };

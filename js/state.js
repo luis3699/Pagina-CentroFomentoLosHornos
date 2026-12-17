@@ -5,36 +5,107 @@ let state = {
   currentUser: null
 };
 
-function loadState() {
+let supabaseClient = null;
+let realtimeChannel = null;
+
+function getSupabaseClient() {
+  if (!supabaseClient && window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+  return supabaseClient;
+}
+
+function hydrateStateFromPayload(parsed) {
+  state.users = Array.isArray(parsed.users) && parsed.users.length
+    ? parsed.users
+    : structuredClone(INITIAL_DATA.users);
+  state.players = Array.isArray(parsed.players)
+    ? parsed.players
+    : structuredClone(INITIAL_DATA.players);
+  state.standings = Array.isArray(parsed.standings)
+    ? parsed.standings
+    : structuredClone(INITIAL_DATA.standings);
+}
+
+async function loadState() {
+  const client = getSupabaseClient();
+
+  if (client) {
+    const { data, error } = await client
+      .from("club_state")
+      .select("payload")
+      .eq("id", "main")
+      .single();
+
+    if (!error && data?.payload && Object.keys(data.payload).length > 0) {
+      hydrateStateFromPayload(data.payload);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data.payload));
+      return;
+    }
+  }
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      state.users = Array.isArray(parsed.users) && parsed.users.length ? parsed.users : structuredClone(INITIAL_DATA.users);
-      state.players = Array.isArray(parsed.players) ? parsed.players : structuredClone(INITIAL_DATA.players);
-      state.standings = Array.isArray(parsed.standings) ? parsed.standings : structuredClone(INITIAL_DATA.standings);
-    } else {
-      state.users = structuredClone(INITIAL_DATA.users);
-      state.players = structuredClone(INITIAL_DATA.players);
-      state.standings = structuredClone(INITIAL_DATA.standings);
-      saveState();
+      hydrateStateFromPayload(JSON.parse(raw));
+      return;
     }
-  } catch (err) {
-    state.users = structuredClone(INITIAL_DATA.users);
-    state.players = structuredClone(INITIAL_DATA.players);
-    state.standings = structuredClone(INITIAL_DATA.standings);
+  } catch (_) {}
+
+  hydrateStateFromPayload(INITIAL_DATA);
+  await saveState();
+}
+
+async function saveState() {
+  const payload = {
+    users: state.users,
+    players: state.players,
+    standings: state.standings
+  };
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+  const client = getSupabaseClient();
+  if (client) {
+    const { error } = await client
+      .from("club_state")
+      .upsert({ id: "main", payload, updated_at: new Date().toISOString() });
+
+    if (error && typeof showToast === "function") {
+      showToast("Guardado local; revisá la conexión con la nube");
+    }
   }
 }
 
-function saveState() {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      users: state.users,
-      players: state.players,
-      standings: state.standings
-    })
-  );
+function subscribeToClubState() {
+  const client = getSupabaseClient();
+  if (!client || realtimeChannel) return;
+
+  realtimeChannel = client
+    .channel("club-state-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "club_state",
+        filter: "id=eq.main"
+      },
+      (change) => {
+        const nextPayload = change?.new?.payload;
+        if (!nextPayload || Object.keys(nextPayload).length === 0) return;
+
+        hydrateStateFromPayload(nextPayload);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextPayload));
+
+        if (typeof renderPlayers === "function") renderPlayers();
+        if (typeof renderStandings === "function") renderStandings();
+        if (state.currentUser?.role === "SYSADMIN" && typeof renderUsers === "function") {
+          renderUsers();
+        }
+      }
+    )
+    .subscribe();
 }
 
 function getMonthYm(dateStr) {
