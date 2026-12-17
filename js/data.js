@@ -16,6 +16,7 @@ const MONTH_LABELS = {
 const CATEGORIES_ORDER = [
   "Primera División",
   "Reserva",
+  "4ta División",
   "5ta División",
   "6ta División",
   "7ma División",
