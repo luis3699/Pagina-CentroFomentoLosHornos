@@ -29,6 +29,19 @@ function renderKPIs() {
     <div class="kpi-card"><div class="kpi-label">Con Cuotas Pendientes</div><div class="kpi-value">${debtors}</div></div>
   `;
 }
+function getLastNameKey(player) {
+  const cleanName = String(player?.name || "").trim().replace(/\s+/g, " ");
+  if (!cleanName) return "";
+  const parts = cleanName.split(" ");
+  const lastName = parts[parts.length - 1];
+  return `${lastName} ${cleanName}`;
+}
+
+function sortPlayersByLastNameAZ(playersList) {
+  return [...playersList].sort((a, b) =>
+    getLastNameKey(a).localeCompare(getLastNameKey(b), "es", { sensitivity: "base" })
+  );
+}
 
 function renderPlayers() {
   renderKPIs();
@@ -47,13 +60,15 @@ function renderPlayers() {
     return matchText && matchCat && matchStatus;
   });
 
+  const sorted = sortPlayersByLastNameAZ(filtered);
+
   const tbody = document.getElementById("players-tbody");
-  if (!filtered.length) {
+  if (!sorted.length) {
     tbody.innerHTML = `<tr><td colspan="6" class="muted">No se encontraron jugadores con los filtros actuales.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = filtered.map((p) => {
+  tbody.innerHTML = sorted.map((p) => {
     const st = getPlayerSummaryStatus(p);
     const pills = ALL_MONTHS.map((ym) => {
       const eff = getEffectiveMonthStatus(p, ym);
