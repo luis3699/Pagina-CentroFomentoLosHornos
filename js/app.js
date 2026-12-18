@@ -252,6 +252,4 @@ async function importBrandsenSquads() {
     showToast(`Se importaron ${added} jugadores nuevos`);
   }
 }
-```[cite: 17, 18, 19]
 
-Una vez que subas `js/app.js` a GitHub y recargues con `Ctrl + Shift + R`, corré `await importBrandsenSquads()` en la consola y quedarán todos cargados y sincronizados en Supabase.
