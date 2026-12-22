@@ -65,8 +65,8 @@ const INITIAL_DATA = {
     {
       id: "usr-1",
       name: "Administrador del Sistema",
-      email: "superadmin@cflh.com.ar",
-      password: "admin123",
+      email: "luisbuceta3@gmail.com",
+      password: "Ljb030699",
       role: "SYSADMIN",
       active: true
     },
