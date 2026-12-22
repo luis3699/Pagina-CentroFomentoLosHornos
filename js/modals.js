@@ -73,8 +73,9 @@ function savePlayer(e, playerId) {
     p.scholarship = scholarship;
     showToast("Jugador actualizado");
   } else {
+    const activeYear = getActiveSeasonYear();
     const quotas = {};
-    ALL_MONTHS.forEach((m) => (quotas[m] = "PENDING"));
+    buildSeasonMonths(activeYear).forEach((m) => (quotas[m] = "PENDING"));
     state.players.unshift({
       id: "p-" + Date.now(),
       name,
@@ -82,6 +83,7 @@ function savePlayer(e, playerId) {
       category,
       scholarship,
       medicalFit: true,
+      quotasByYear: { [activeYear]: { ...quotas } },
       quotas,
       injuries: []
     });
@@ -120,10 +122,14 @@ function payOldestQuota(playerId) {
     return;
   }
   const oldest = pending[0];
-  p.quotas[oldest] = "PAID";
+  const activeYear = getActiveSeasonYear();
+  if (!p.quotasByYear || typeof p.quotasByYear !== "object") p.quotasByYear = {};
+  if (!p.quotasByYear[activeYear]) p.quotasByYear[activeYear] = { ...(p.quotas || {}) };
+  p.quotasByYear[activeYear][oldest] = "PAID";
+  p.quotas = p.quotasByYear[activeYear];
   saveState();
   renderPlayers();
-  showToast(`Cuota de ${MONTH_LABELS[oldest]} registrada para ${p.name}`);
+  showToast(`Cuota de ${getMonthLabel(oldest)} registrada para ${p.name}`);
 }
 
 let tempQuotasDraft = {};
@@ -131,7 +137,10 @@ let tempQuotasDraft = {};
 function openMultiQuotasModal(playerId) {
   const p = state.players.find((item) => item.id === playerId);
   if (!p) return;
-  tempQuotasDraft = { ...(p.quotas || {}) };
+  const activeYear = getActiveSeasonYear();
+  const seasonMonths = buildSeasonMonths(activeYear);
+  const currentQuotas = p.quotasByYear?.[activeYear] || p.quotas || {};
+  tempQuotasDraft = { ...currentQuotas };
 
   const cycleMap = {
     PENDING: "PAID",
@@ -145,11 +154,12 @@ function openMultiQuotasModal(playerId) {
     PENDING: "Pendiente (clic para Pagada)"
   };
 
-  const buttonsHtml = ALL_MONTHS.map((ym) => {
+  const buttonsHtml = seasonMonths.map((ym) => {
+    const label = getMonthLabel(ym);
     if (isMonthInjured(p, ym)) {
       return `
         <button type="button" class="month-toggle-btn m-exempt" disabled>
-          <strong>${MONTH_LABELS[ym]} 2026</strong>
+          <strong>${label} ${activeYear}</strong>
           <span>Exento por lesión</span>
         </button>
       `;
@@ -158,7 +168,7 @@ function openMultiQuotasModal(playerId) {
     return `
       <button type="button" id="mbtn-${ym}" class="month-toggle-btn state-${st}"
         onclick="cycleDraftMonth('${ym}', '${cycleMap[st]}')">
-        <strong>${MONTH_LABELS[ym]} 2026</strong>
+        <strong>${label} ${activeYear}</strong>
         <span id="mlbl-${ym}">${labelMap[st]}</span>
       </button>
     `;
@@ -196,7 +206,10 @@ function cycleDraftMonth(ym, nextState) {
 function saveMultiQuotas(playerId) {
   const p = state.players.find((item) => item.id === playerId);
   if (!p) return;
-  p.quotas = { ...tempQuotasDraft };
+  const activeYear = getActiveSeasonYear();
+  if (!p.quotasByYear || typeof p.quotasByYear !== "object") p.quotasByYear = {};
+  p.quotasByYear[activeYear] = { ...tempQuotasDraft };
+  p.quotas = p.quotasByYear[activeYear];
   saveState();
   renderPlayers();
   closeModal();
@@ -339,7 +352,9 @@ function downloadEnabledPdf(e) {
   let exportedCount = 0;
 
   cats.forEach((cat) => {
-    const list = state.players.filter((p) => p.category === cat && isPlayerEnabled(p));
+    const list = sortPlayersByLastNameAZ(
+      state.players.filter((p) => p.category === cat && isPlayerEnabled(p))
+    );
     if (!list.length) return;
     exportedCount += list.length;
 

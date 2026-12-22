@@ -12,6 +12,14 @@ const MONTH_LABELS = {
   "2026-06": "Jun", "2026-07": "Jul", "2026-08": "Ago", "2026-09": "Sep",
   "2026-10": "Oct", "2026-11": "Nov", "2026-12": "Dic"
 };
+const SEASON_START_MONTH = "02"; 
+const SEASON_END_MONTH = "12";   
+
+const SHORT_MONTH_NAMES = {
+  "01": "Ene", "02": "Feb", "03": "Mar", "04": "Abr",
+  "05": "May", "06": "Jun", "07": "Jul", "08": "Ago",
+  "09": "Sep", "10": "Oct", "11": "Nov", "12": "Dic"
+};
 
 const CATEGORIES_ORDER = [
   "Primera División",
@@ -24,6 +32,33 @@ const CATEGORIES_ORDER = [
   "9na División",
   "Infantiles"
 ];
+
+function getActiveSeasonYear() {
+  return String(state?.activeYear || new Date().getFullYear());
+}
+
+function buildSeasonMonths(year = getActiveSeasonYear()) {
+  const months = [];
+  for (let m = Number(SEASON_START_MONTH); m <= Number(SEASON_END_MONTH); m++) {
+    months.push(`${year}-${String(m).padStart(2, "0")}`);
+  }
+  return months;
+}
+
+function getMonthLabel(ym) {
+  const [, mm] = String(ym).split("-");
+  return SHORT_MONTH_NAMES[mm] || ym;
+}
+
+function getCurrentCutoffYm(year = getActiveSeasonYear()) {
+  const now = new Date();
+  const realYear = String(now.getFullYear());
+  const realYm = `${realYear}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+  if (year > realYear) return `${year}-01`;
+  if (year < realYear) return `${year}-${SEASON_END_MONTH}`;
+  return realYm;
+}
 
 const INITIAL_DATA = {
   users: [

@@ -61,6 +61,7 @@ function renderPlayers() {
   });
 
   const sorted = sortPlayersByLastNameAZ(filtered);
+  const seasonMonths = buildSeasonMonths();
 
   const tbody = document.getElementById("players-tbody");
   if (!sorted.length) {
@@ -70,21 +71,22 @@ function renderPlayers() {
 
   tbody.innerHTML = sorted.map((p) => {
     const st = getPlayerSummaryStatus(p);
-    const pills = ALL_MONTHS.map((ym) => {
+    const pills = seasonMonths.map((ym) => {
+      const label = getMonthLabel(ym);
       const eff = getEffectiveMonthStatus(p, ym);
       if (p.scholarship) {
-        return `<span class="m-pill m-exempt" title="${MONTH_LABELS[ym]}: Becado">${MONTH_LABELS[ym]}: Bec</span>`;
+        return `<span class="m-pill m-exempt" title="${label}: Becado">${label}: Bec</span>`;
       }
       if (eff === "INJURY_EXEMPT") {
-        return `<span class="m-pill m-exempt" title="${MONTH_LABELS[ym]}: Exento por lesión">${MONTH_LABELS[ym]}: Les</span>`;
+        return `<span class="m-pill m-exempt" title="${label}: Exento por lesión">${label}: Les</span>`;
       }
       if (eff === "PAID") {
-        return `<span class="m-pill m-paid" title="${MONTH_LABELS[ym]}: Pagada">${MONTH_LABELS[ym]}: ✓</span>`;
+        return `<span class="m-pill m-paid" title="${label}: Pagada">${label}: ✓</span>`;
       }
       if (eff === "NO_CONCURRIO") {
-        return `<span class="m-pill m-noconcurrio" title="${MONTH_LABELS[ym]}: No concurrió">${MONTH_LABELS[ym]}: NC</span>`;
+        return `<span class="m-pill m-noconcurrio" title="${label}: No concurrió">${label}: NC</span>`;
       }
-      return `<span class="m-pill m-pending" title="${MONTH_LABELS[ym]}: Pendiente">${MONTH_LABELS[ym]}: —</span>`;
+      return `<span class="m-pill m-pending" title="${label}: Pendiente">${label}: —</span>`;
     }).join("");
 
     const injCount = Array.isArray(p.injuries) ? p.injuries.length : 0;

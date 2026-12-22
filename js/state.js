@@ -54,6 +54,10 @@ async function loadState() {
 
   hydrateStateFromPayload(INITIAL_DATA);
   await saveState();
+  const yearChanged = ensureSeasonRollover();
+if (yearChanged) {
+  await saveState();
+}
 }
 
 async function saveState() {
@@ -155,4 +159,58 @@ function getPlayerSummaryStatus(player) {
     return { label: "HABILITADO", cls: "badge-ok" };
   }
   return { label: `DEUDA (${pending.length}m)`, cls: "badge-danger" };
+}
+function ensureSeasonRollover() {
+  const systemYear = String(new Date().getFullYear());
+  const prevYear = state.activeYear ? String(state.activeYear) : "2026";
+  const seasonMonths = buildSeasonMonths(systemYear);
+  const yearChanged = prevYear !== systemYear;
+
+  state.activeYear = systemYear;
+
+  state.players.forEach((p) => {
+    if (!p.quotasByYear || typeof p.quotasByYear !== "object") {
+      p.quotasByYear = {};
+    }
+
+    if (p.quotas && typeof p.quotas === "object" && !p.quotasByYear[prevYear]) {
+      p.quotasByYear[prevYear] = { ...p.quotas };
+    }
+
+    if (!p.quotasByYear[systemYear]) {
+      p.quotasByYear[systemYear] = {};
+    }
+
+    seasonMonths.forEach((ym) => {
+      if (!p.quotasByYear[systemYear][ym]) {
+        p.quotasByYear[systemYear][ym] = "PENDING";
+      }
+    });
+
+    p.quotas = p.quotasByYear[systemYear];
+  });
+
+  return yearChanged;
+}
+
+function getRequiredSeasonMonths(year = getActiveSeasonYear()) {
+  const seasonMonths = buildSeasonMonths(year);
+  const cutoffYm = getCurrentCutoffYm(year);
+  return seasonMonths.filter((ym) => ym <= cutoffYm);
+}
+
+function getPendingMonths(player) {
+  if (!player || player.scholarship) return [];
+  const requiredMonths = getRequiredSeasonMonths();
+  return requiredMonths.filter((ym) => {
+    const eff = getEffectiveMonthStatus(player, ym);
+    return eff !== "PAID" && eff !== "INJURY_EXEMPT";
+  });
+}
+
+function isPlayerEnabled(player) {
+  if (!player) return false;
+  if (player.scholarship) return true;
+  if (isCurrentlyInjured(player)) return false;
+  return getPendingMonths(player).length === 0;
 }
