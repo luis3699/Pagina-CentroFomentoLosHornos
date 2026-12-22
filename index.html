@@ -57,33 +57,26 @@
       <form id="login-authority-form" class="auth-panel active" onsubmit="handleRoleLogin(event, 'authority')">
         <div class="form-group">
           <label for="auth-email">Correo institucional</label>
-          <input id="auth-email" type="email" value="admin@cflh.com.ar" required />
+          <input id="auth-email" type="email" autocomplete="username" required />
         </div>
         <div class="form-group">
           <label for="auth-password">Contraseña</label>
-          <input id="auth-password" type="password" value="1234" required />
+          <input id="auth-password" type="password" autocomplete="current-password" required />
         </div>
         <button type="submit" class="btn btn-primary btn-full">Ingresar al Panel de Gestión</button>
-        <p class="hint-text">
-          Demo Autoridades: <code>admin@cflh.com.ar</code> / <code>1234</code> •
-          Coordinación: <code>coord@cflh.com.ar</code> / <code>1234</code>
-        </p>
       </form>
 
       <!-- FORMULARIO LOGIN ADMINISTRADOR DEL SISTEMA -->
       <form id="login-sysadmin-form" class="auth-panel" onsubmit="handleRoleLogin(event, 'sysadmin')">
         <div class="form-group">
           <label for="sysadmin-email">Correo de Administrador del Sistema</label>
-          <input id="sysadmin-email" type="email" value="superadmin@cflh.com.ar" required />
+          <input id="sysadmin-email" type="email" autocomplete="username" required />
         </div>
         <div class="form-group">
           <label for="sysadmin-password">Contraseña</label>
-          <input id="sysadmin-password" type="password" value="admin123" required />
+          <input id="sysadmin-password" type="password" autocomplete="current-password" required />
         </div>
         <button type="submit" class="btn btn-primary btn-full">Ingresar como Admin del Sistema</button>
-        <p class="hint-text">
-          Demo Admin Sistema: <code>superadmin@cflh.com.ar</code> / <code>admin123</code>
-        </p>
       </form>
 
       <!-- PORTAL PÚBLICO DE CONSULTA POR DNI -->
