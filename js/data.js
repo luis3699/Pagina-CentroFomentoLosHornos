@@ -64,7 +64,7 @@ const INITIAL_DATA = {
   users: [
     {
       id: "usr-1",
-      name: "Administrador del Sistema",
+      name: "Luis Buceta",
       email: "luisbuceta3@gmail.com",
       password: "Ljb030699",
       role: "SYSADMIN",
